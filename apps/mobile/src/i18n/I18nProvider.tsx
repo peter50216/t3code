@@ -24,6 +24,7 @@ const CATALOGS: Readonly<Record<string, () => unknown>> = {
   pl: () => require("./translations/pl.json"),
   ru: () => require("./translations/ru.json"),
   sv: () => require("./translations/sv.json"),
+  "zh-TW": () => require("./translations/zh-TW.json"),
 };
 
 initializeGT({
