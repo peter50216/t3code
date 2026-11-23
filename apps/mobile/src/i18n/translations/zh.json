@@ -12559,5 +12559,25 @@
     ]
   ],
   "172bd168010e1783": "没有匹配的语音模型。",
-  "15cf1e5f6faf65ee": "没有匹配的声音。"
+  "15cf1e5f6faf65ee": "没有匹配的声音。",
+  "311843e9a825e524": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Checked usage limits ", ["count"], " time"],
+        "other": ["Checked usage limits ", ["count"], " times"]
+      }
+    ]
+  ],
+  "7c4bf6476ff07980": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to check usage limits ", ["count"], " time"],
+        "other": ["Tried to check usage limits ", ["count"], " times"]
+      }
+    ]
+  ]
 }

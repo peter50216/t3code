@@ -21477,5 +21477,23 @@
   "15cf1e5f6faf65ee": "沒有符合的聲音。",
   "466fedece1f482ae": "模型",
   "b04d07a7e53f477b": "用於轉錄你的聽寫內容的 OpenRouter 模型。",
-  "e7099a2abf7a2773": "tts 文字轉語音 朗讀 語音 播放 Grok OpenRouter ElevenLabs"
+  "e7099a2abf7a2773": "tts 文字轉語音 朗讀 語音 播放 Grok OpenRouter ElevenLabs",
+  "311843e9a825e524": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["檢查用量上限 ", ["count"], " 次"]
+      }
+    ]
+  ],
+  "7c4bf6476ff07980": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["嘗試檢查用量上限 ", ["count"], " 次"]
+      }
+    ]
+  ]
 }

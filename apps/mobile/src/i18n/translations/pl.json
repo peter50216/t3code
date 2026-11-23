@@ -14750,5 +14750,29 @@
     ]
   ],
   "172bd168010e1783": "Żaden model mowy nie pasuje.",
-  "15cf1e5f6faf65ee": "Żaden głos nie pasuje."
+  "15cf1e5f6faf65ee": "Żaden głos nie pasuje.",
+  "311843e9a825e524": [
+    [
+      "count",
+      "plural",
+      {
+        "few": ["Sprawdzono limity użycia ", ["count"], " razy"],
+        "many": ["Sprawdzono limity użycia ", ["count"], " razy"],
+        "one": ["Sprawdzono limity użycia ", ["count"], " raz"],
+        "other": ["Sprawdzono limity użycia ", ["count"], " razy"]
+      }
+    ]
+  ],
+  "7c4bf6476ff07980": [
+    [
+      "count",
+      "plural",
+      {
+        "few": ["Próbowano sprawdzić limity użycia ", ["count"], " razy"],
+        "many": ["Próbowano sprawdzić limity użycia ", ["count"], " razy"],
+        "one": ["Próbowano sprawdzić limity użycia ", ["count"], " raz"],
+        "other": ["Próbowano sprawdzić limity użycia ", ["count"], " razy"]
+      }
+    ]
+  ]
 }

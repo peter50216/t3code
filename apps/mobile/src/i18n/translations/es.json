@@ -13695,5 +13695,25 @@
     ]
   ],
   "172bd168010e1783": "Ningún modelo de voz coincide.",
-  "15cf1e5f6faf65ee": "Ninguna voz coincide."
+  "15cf1e5f6faf65ee": "Ninguna voz coincide.",
+  "311843e9a825e524": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Consultó los límites de uso ", ["count"], " vez"],
+        "other": ["Consultó los límites de uso ", ["count"], " veces"]
+      }
+    ]
+  ],
+  "7c4bf6476ff07980": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Intentó consultar los límites de uso ", ["count"], " vez"],
+        "other": ["Intentó consultar los límites de uso ", ["count"], " veces"]
+      }
+    ]
+  ]
 }

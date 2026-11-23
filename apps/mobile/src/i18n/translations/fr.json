@@ -13740,5 +13740,25 @@
     ]
   ],
   "172bd168010e1783": "Aucun modèle vocal ne correspond.",
-  "15cf1e5f6faf65ee": "Aucune voix ne correspond."
+  "15cf1e5f6faf65ee": "Aucune voix ne correspond.",
+  "311843e9a825e524": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Limites d’utilisation vérifiées ", ["count"], " fois"],
+        "other": ["Limites d’utilisation vérifiées ", ["count"], " fois"]
+      }
+    ]
+  ],
+  "7c4bf6476ff07980": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tentative de vérifier les limites d’utilisation ", ["count"], " fois"],
+        "other": ["Tentative de vérifier les limites d’utilisation ", ["count"], " fois"]
+      }
+    ]
+  ]
 }

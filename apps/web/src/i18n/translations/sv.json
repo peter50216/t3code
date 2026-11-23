@@ -22875,5 +22875,25 @@
   "15cf1e5f6faf65ee": "Ingen röst matchar.",
   "466fedece1f482ae": "Modell",
   "b04d07a7e53f477b": "OpenRouter-modellen som transkriberar din diktering.",
-  "e7099a2abf7a2773": "tts text till tal uppläsning läs upp röst uppspelning Grok OpenRouter ElevenLabs"
+  "e7099a2abf7a2773": "tts text till tal uppläsning läs upp röst uppspelning Grok OpenRouter ElevenLabs",
+  "311843e9a825e524": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Kontrollerade användningsgränser ", ["count"], " gång"],
+        "other": ["Kontrollerade användningsgränser ", ["count"], " gånger"]
+      }
+    ]
+  ],
+  "7c4bf6476ff07980": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Försökte kontrollera användningsgränser ", ["count"], " gång"],
+        "other": ["Försökte kontrollera användningsgränser ", ["count"], " gånger"]
+      }
+    ]
+  ]
 }

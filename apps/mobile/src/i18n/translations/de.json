@@ -13733,5 +13733,25 @@
     ]
   ],
   "172bd168010e1783": "Kein Sprachmodell passt.",
-  "15cf1e5f6faf65ee": "Keine Stimme passt."
+  "15cf1e5f6faf65ee": "Keine Stimme passt.",
+  "311843e9a825e524": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Nutzungslimits ", ["count"], "-mal geprüft"],
+        "other": ["Nutzungslimits ", ["count"], "-mal geprüft"]
+      }
+    ]
+  ],
+  "7c4bf6476ff07980": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Versucht, Nutzungslimits ", ["count"], "-mal zu prüfen"],
+        "other": ["Versucht, Nutzungslimits ", ["count"], "-mal zu prüfen"]
+      }
+    ]
+  ]
 }

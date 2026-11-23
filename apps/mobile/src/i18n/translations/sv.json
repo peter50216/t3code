@@ -13553,5 +13553,25 @@
     ]
   ],
   "172bd168010e1783": "Ingen talmodell matchar.",
-  "15cf1e5f6faf65ee": "Ingen röst matchar."
+  "15cf1e5f6faf65ee": "Ingen röst matchar.",
+  "311843e9a825e524": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Kontrollerade användningsgränser ", ["count"], " gång"],
+        "other": ["Kontrollerade användningsgränser ", ["count"], " gånger"]
+      }
+    ]
+  ],
+  "7c4bf6476ff07980": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Försökte kontrollera användningsgränser ", ["count"], " gång"],
+        "other": ["Försökte kontrollera användningsgränser ", ["count"], " gånger"]
+      }
+    ]
+  ]
 }
