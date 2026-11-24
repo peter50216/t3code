@@ -13247,5 +13247,7 @@
   "77dadedc6e8f5a6c": "Nie masz uprawnień do uruchamiania poleceń w tym środowisku.",
   "2823613d15647cd1": "Nie udało się uruchomić polecenia",
   "33c49492e6251b7c": "Nie dołączono wyniku polecenia",
-  "3954ff49fded1874": "Opuszczono wątek, zanim polecenie się zakończyło."
+  "3954ff49fded1874": "Opuszczono wątek, zanim polecenie się zakończyło.",
+  "b717c1add0b04107": "{count, plural, one {Polecenie w toku} few {{count} polecenia w toku} many {{count} poleceń w toku} other {{count} poleceń w toku}}",
+  "6660c9fad3e31241": "{count, plural, one {Wysyłanie po zakończeniu polecenia} few {Wysyłanie po zakończeniu {count} poleceń} many {Wysyłanie po zakończeniu {count} poleceń} other {Wysyłanie po zakończeniu {count} poleceń}}"
 }
