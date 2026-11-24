@@ -13234,5 +13234,10 @@
   "9a0d4e2bbb72187d": "Drücke Leertaste oder Eingabe, um einen Block aufzunehmen. Verschiebe ihn mit den Pfeiltasten, lege ihn mit Leertaste oder Eingabe ab und brich mit Escape ab.",
   "e4ed2fe1630d8098": "{item} ist über {target}.",
   "b0fd34adb523d69c": "{item} bei {target} abgelegt.",
-  "f8dbc1bf18416476": "{item} ist wieder an seinem Platz."
+  "f8dbc1bf18416476": "{item} ist wieder an seinem Platz.",
+  "78ceb92a5b33a779": "Command not run",
+  "77dadedc6e8f5a6c": "You do not have permission to run commands in this environment.",
+  "2823613d15647cd1": "Command failed to run",
+  "33c49492e6251b7c": "Command output not attached",
+  "3954ff49fded1874": "You left the thread before the command finished."
 }

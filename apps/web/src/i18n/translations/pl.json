@@ -13242,5 +13242,10 @@
   "b0fd34adb523d69c": "Upuszczono {item} na {target}.",
   "f8dbc1bf18416476": "{item} wrócił na swoje miejsce.",
   "d8b1f66fdcddc81f": "{count, plural, one {Sprawdzono limity użycia {count} raz} few {Sprawdzono limity użycia {count} razy} many {Sprawdzono limity użycia {count} razy} other {Sprawdzono limity użycia {count} razy}}",
-  "4e5878373d857826": "{count, plural, one {Próbowano sprawdzić limity użycia {count} raz} few {Próbowano sprawdzić limity użycia {count} razy} many {Próbowano sprawdzić limity użycia {count} razy} other {Próbowano sprawdzić limity użycia {count} razy}}"
+  "4e5878373d857826": "{count, plural, one {Próbowano sprawdzić limity użycia {count} raz} few {Próbowano sprawdzić limity użycia {count} razy} many {Próbowano sprawdzić limity użycia {count} razy} other {Próbowano sprawdzić limity użycia {count} razy}}",
+  "78ceb92a5b33a779": "Polecenie nie zostało uruchomione",
+  "77dadedc6e8f5a6c": "Nie masz uprawnień do uruchamiania poleceń w tym środowisku.",
+  "2823613d15647cd1": "Nie udało się uruchomić polecenia",
+  "33c49492e6251b7c": "Nie dołączono wyniku polecenia",
+  "3954ff49fded1874": "Opuszczono wątek, zanim polecenie się zakończyło."
 }

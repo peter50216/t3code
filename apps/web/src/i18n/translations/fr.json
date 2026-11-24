@@ -13234,5 +13234,10 @@
   "9a0d4e2bbb72187d": "Pour saisir un bloc, appuie sur Espace ou Entrée. Déplace-le avec les flèches, dépose-le avec Espace ou Entrée, et annule avec Échap.",
   "e4ed2fe1630d8098": "{item} est au-dessus de {target}.",
   "b0fd34adb523d69c": "{item} déposé sur {target}.",
-  "f8dbc1bf18416476": "{item} est revenu à sa place."
+  "f8dbc1bf18416476": "{item} est revenu à sa place.",
+  "78ceb92a5b33a779": "Command not run",
+  "77dadedc6e8f5a6c": "You do not have permission to run commands in this environment.",
+  "2823613d15647cd1": "Command failed to run",
+  "33c49492e6251b7c": "Command output not attached",
+  "3954ff49fded1874": "You left the thread before the command finished."
 }

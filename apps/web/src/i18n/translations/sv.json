@@ -13241,5 +13241,10 @@
   "9a0d4e2bbb72187d": "Tryck på blanksteg eller Retur för att plocka upp ett block. Flytta det med piltangenterna, släpp det med blanksteg eller Retur och avbryt med Escape.",
   "e4ed2fe1630d8098": "{item} är över {target}.",
   "b0fd34adb523d69c": "{item} släpptes vid {target}.",
-  "f8dbc1bf18416476": "{item} är tillbaka på sin plats."
+  "f8dbc1bf18416476": "{item} är tillbaka på sin plats.",
+  "78ceb92a5b33a779": "Command not run",
+  "77dadedc6e8f5a6c": "You do not have permission to run commands in this environment.",
+  "2823613d15647cd1": "Command failed to run",
+  "33c49492e6251b7c": "Command output not attached",
+  "3954ff49fded1874": "You left the thread before the command finished."
 }
