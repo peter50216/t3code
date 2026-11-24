@@ -63,12 +63,16 @@ import { visibleThreadPullRequests } from "@t3tools/shared/threadPullRequests";
 import type { UsageLimitSourceSnapshots } from "@t3tools/contracts";
 import { feedbackBannerItem } from "./chat/ComposerFeedback";
 import { freshSessionBannerItem } from "./chat/ComposerFreshSession";
-import { heldComposerSendBannerItem } from "./chat/ComposerHeldSendBanner";
+import {
+  heldComposerSendBannerItem,
+  runningShellCommandsBannerItem,
+} from "./chat/ComposerHeldSendBanner";
 import { armFreshSession, disarmFreshSession, useFreshSessionArmed } from "./chat/freshSessionArms";
 import {
   cancelHeldComposerSend,
   countPreparingComposerImages,
   useComposerSendHeld,
+  useRunningShellCommands,
 } from "./chat/preparingComposerImages";
 import { useUsageLimitsPanel } from "./chat/useUsageLimitsPanel";
 import { useWorktreeSetup } from "./chat/useWorktreeSetup";
@@ -2888,6 +2892,7 @@ export default function ChatView(props: ChatViewProps) {
     !queuedRunEdit.isEditing;
   const composerDraftTargetKey = composerTargetKey(composerDraftTarget);
   const composerSendHeld = useComposerSendHeld(composerDraftTargetKey);
+  const runningShellCommands = useRunningShellCommands(composerDraftTargetKey);
   const cancelHeldSendStable = useStableCallback(() => {
     cancelHeldComposerSend(composerDraftTargetKey);
     focusComposerStable();
@@ -3008,6 +3013,10 @@ export default function ChatView(props: ChatViewProps) {
       freshSessionPending && activePendingApproval === null
         ? [freshSessionBannerItem(() => disarmFreshSession(routeThreadKey), messages)]
         : [];
+    const runningShellCommandItems =
+      runningShellCommands.length > 0
+        ? [runningShellCommandsBannerItem(runningShellCommands, messages)]
+        : [];
     const heldSendItems = composerSendHeld
       ? [
           heldComposerSendBannerItem(
@@ -3025,6 +3034,7 @@ export default function ChatView(props: ChatViewProps) {
         ...usageLimitsItems,
         ...projectCloneItems,
         ...freshSessionItems,
+        ...runningShellCommandItems,
         ...heldSendItems,
         ...systemComposerBannerItems,
         ...handoffItems,
@@ -3038,6 +3048,7 @@ export default function ChatView(props: ChatViewProps) {
       ...usageLimitsItems,
       ...projectCloneItems,
       ...freshSessionItems,
+      ...runningShellCommandItems,
       ...heldSendItems,
       ...systemComposerBannerItems,
       ...handoffItems,
