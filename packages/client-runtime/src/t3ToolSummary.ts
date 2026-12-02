@@ -460,6 +460,73 @@ export function summarizeT3ToolCalls(
           );
       break;
     }
+    case "question-ask": {
+      const count = countEntities(entityIds("requestId"));
+      label = done
+        ? resolve(
+            msg("{count, plural, one {Asked {count} question} other {Asked {count} questions}}", {
+              count,
+            }),
+          )
+        : resolve(
+            msg(
+              "{count, plural, one {Tried to ask {count} question} other {Tried to ask {count} questions}}",
+              { count },
+            ),
+          );
+      break;
+    }
+    case "question-amend": {
+      const count = countEntities(entityIds("requestId"));
+      label = done
+        ? resolve(
+            msg(
+              "{count, plural, one {Amended {count} question} other {Amended {count} questions}}",
+              { count },
+            ),
+          )
+        : resolve(
+            msg(
+              "{count, plural, one {Tried to amend {count} question} other {Tried to amend {count} questions}}",
+              { count },
+            ),
+          );
+      break;
+    }
+    case "question-withdraw": {
+      const count = countEntities(entityIds("requestId"));
+      label = done
+        ? resolve(
+            msg(
+              "{count, plural, one {Withdrew {count} question} other {Withdrew {count} questions}}",
+              { count },
+            ),
+          )
+        : resolve(
+            msg(
+              "{count, plural, one {Tried to withdraw {count} question} other {Tried to withdraw {count} questions}}",
+              { count },
+            ),
+          );
+      break;
+    }
+    case "question-list-own": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg(
+              "{count, plural, one {Listed open questions {count} time} other {Listed open questions {count} times}}",
+              { count },
+            ),
+          )
+        : resolve(
+            msg(
+              "{count, plural, one {Tried to list open questions {count} time} other {Tried to list open questions {count} times}}",
+              { count },
+            ),
+          );
+      break;
+    }
     case "secret-request": {
       const count = selected.length;
       label = done
