@@ -13274,5 +13274,13 @@
   "05246c2fea83fa32": "Loading questions…",
   "5842290b29bf94e4": "{count, plural, one {Questions, {count} open} other {Questions, {count} open}}",
   "dd3f019dd4a099fb": "Questions",
-  "8c160af0e553ba27": "{count, plural, one {{count} open question} other {{count} open questions}}"
+  "8c160af0e553ba27": "{count, plural, one {{count} open question} other {{count} open questions}}",
+  "5c0f63a3961a6e89": "Could not open a new inbox",
+  "140297cfc3e3d5f0": "New inbox",
+  "5eef995a407b963f": "What do you want to discuss?",
+  "bb081b4501ebd5a7": "Send",
+  "bdd86670e44c6ef6": "Discuss",
+  "e34294412e18cfb9": "No model is available for a new inbox.",
+  "ed42da40273bf22a": "Failed to send the message to the inbox.",
+  "a172093c42b6d45b": "No project can hold an inbox. Open a project on a connection that can change threads."
 }
