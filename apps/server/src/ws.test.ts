@@ -13,6 +13,8 @@ import {
   AuthOrchestrationReadScope,
   AuthProvidersManageScope,
   type ManagedPolicySummary,
+  type QuestionList,
+  RuntimeRequestId,
   type WorkflowRun,
   type WorkflowStep,
   AuthSessionId,
@@ -138,6 +140,7 @@ import * as RepositoryIdentityResolver from "./project/RepositoryIdentityResolve
 import * as ResourceTelemetry from "./resourceTelemetry/ResourceTelemetry.ts";
 import * as ReviewService from "./review/ReviewService.ts";
 import * as ScheduledTasks from "./scheduledTasks/ScheduledTaskService.ts";
+import * as Questions from "./questions/QuestionsService.ts";
 import * as Workflows from "./workflows/Workflows.ts";
 import * as WorkflowRuntime from "./workflows/WorkflowRuntime.ts";
 import * as SecretRequests from "./secrets/SecretRequests.ts";
@@ -952,6 +955,7 @@ const layerUnusedConfigRpcServices = Layer.mergeAll(
   Layer.mock(ResourceTelemetry.ResourceTelemetry)({}),
   Layer.mock(ReviewService.ReviewService)({}),
   Layer.mock(ScheduledTasks.ScheduledTaskService)({}),
+  Layer.mock(Questions.QuestionsService)({}),
   Workflows.layerDisabled,
   Layer.mock(WorkflowRuntime.WorkflowDefinitions)({}),
   Layer.mock(SecretRequests.SecretRequests)({}),
@@ -3357,6 +3361,93 @@ it.effect("workflow RPCs read a run and pass an answer, a resume and a cancel to
       { cancel: "run-1", reason: undefined },
       { cancel: "run-1", reason: "Wrong branch" },
     ]);
+  }).pipe(Effect.provide(layerWorkflowRpcTest), Effect.scoped),
+);
+
+const questionRpcs = WsRpcGroup.omit(
+  ...[...WsRpcGroup.requests.keys()].filter(
+    (
+      tag,
+    ): tag is Exclude<
+      keyof typeof RpcAuthorization.RPC_REQUIRED_SCOPES,
+      typeof WS_METHODS.questionsSubscribe
+    > => tag !== WS_METHODS.questionsSubscribe,
+  ),
+);
+const openQuestions: QuestionList = {
+  questions: [
+    {
+      requestId: RuntimeRequestId.make("request:ws"),
+      threadId: ThreadId.make("thread:ws"),
+      threadTitle: "Worker",
+      projectId: ProjectId.make("project:ws"),
+      projectTitle: "Project",
+      providerInstanceId: ProviderInstanceId.make("codex"),
+      model: "gpt-5.1-codex",
+      createdAt: DateTime.makeUnsafe("2026-12-01T00:00:00.000Z"),
+      updatedAt: DateTime.makeUnsafe("2026-12-01T00:00:00.000Z"),
+      origin: "t3_question",
+      revision: 1,
+      questions: [],
+      responseMode: "message",
+    },
+  ],
+};
+
+/** A client for questionsSubscribe whose session holds `scopes`; the service streams `openQuestions`. */
+const makeQuestionsClient = Effect.fn("test.makeQuestionsClient")(function* (
+  scopes: ReadonlyArray<AuthEnvironmentScope>,
+) {
+  const services = Layer.mergeAll(
+    layerUnusedConfigRpcServices,
+    Layer.mock(ExternalLauncher.ExternalLauncher)({}),
+    Layer.mock(ProviderRegistry.ProviderRegistry)({}),
+    Layer.mock(UsageLimitSources.UsageLimitSources)({}),
+    Layer.mock(RemoteOpenTargets.RemoteOpenTargets)({}),
+    Layer.mock(DirectEndpoints.DirectEndpoints)({}),
+    Layer.mock(ManagedProjectFolders.ManagedProjectFolders)({ namedProjectsRoot: "/unused" }),
+    Layer.mock(ScratchThreadPromotion.ScratchThreadPromotion)({}),
+    Layer.mock(ServerEnvironment.ServerEnvironment)({}),
+    Layer.mock(EnvironmentAuth.EnvironmentAuth)({}),
+    Layer.mock(Questions.QuestionsService)({ subscribe: () => Stream.make(openQuestions) }),
+  );
+  return yield* RpcTest.makeClient(questionRpcs).pipe(
+    Effect.provide(
+      layerWsRpc(
+        {
+          sessionId: AuthSessionId.make("questions-test"),
+          subject: "questions-test",
+          method: "browser-session-cookie",
+          scopes: [...scopes],
+        },
+        {},
+        yield* ServerBrowser.ServerBrowser,
+        () => Effect.void,
+        { secretReferences: true },
+      ).pipe(Layer.provide(services), Layer.merge(RpcAuthorization.layer(scopes))),
+    ),
+  );
+});
+
+it.effect("questionsSubscribe streams the open questions to a session that can read threads", () =>
+  Effect.gen(function* () {
+    assert.strictEqual(
+      RpcAuthorization.RPC_REQUIRED_SCOPES[WS_METHODS.questionsSubscribe],
+      AuthOrchestrationReadScope,
+    );
+    const reader = yield* makeQuestionsClient([AuthOrchestrationReadScope]);
+    assert.deepEqual(
+      Array.from(yield* reader[WS_METHODS.questionsSubscribe]({}).pipe(Stream.runCollect)),
+      [openQuestions],
+    );
+
+    // Control: a session without thread read scope is refused.
+    const outsider = yield* makeQuestionsClient([AuthAccessReadScope]);
+    const refused = yield* outsider[WS_METHODS.questionsSubscribe]({}).pipe(
+      Stream.runCollect,
+      Effect.flip,
+    );
+    assert.strictEqual(refused._tag, "EnvironmentAuthorizationError");
   }).pipe(Effect.provide(layerWorkflowRpcTest), Effect.scoped),
 );
 
