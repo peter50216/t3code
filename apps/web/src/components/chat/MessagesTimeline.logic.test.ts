@@ -358,6 +358,8 @@ describe("deriveMessagesTimelineRows", () => {
           ...common,
           id: TurnItemId.make("input"),
           type: "user_input_request",
+          // The subagent fixture's own `origin` does not fit a question item.
+          origin: undefined,
           requestId: RuntimeRequestId.make("input-request"),
           questions: [],
         },
