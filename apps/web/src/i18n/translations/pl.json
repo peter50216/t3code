@@ -13249,5 +13249,8 @@
   "33c49492e6251b7c": "Nie dołączono wyniku polecenia",
   "3954ff49fded1874": "Opuszczono wątek, zanim polecenie się zakończyło.",
   "b717c1add0b04107": "{count, plural, one {Polecenie w toku} few {{count} polecenia w toku} many {{count} poleceń w toku} other {{count} poleceń w toku}}",
-  "6660c9fad3e31241": "{count, plural, one {Wysyłanie po zakończeniu polecenia} few {Wysyłanie po zakończeniu {count} poleceń} many {Wysyłanie po zakończeniu {count} poleceń} other {Wysyłanie po zakończeniu {count} poleceń}}"
+  "6660c9fad3e31241": "{count, plural, one {Wysyłanie po zakończeniu polecenia} few {Wysyłanie po zakończeniu {count} poleceń} many {Wysyłanie po zakończeniu {count} poleceń} other {Wysyłanie po zakończeniu {count} poleceń}}",
+  "825e75e714b0124a": "Stop {command}",
+  "df8c37717c333f7f": "Stopping",
+  "2fa4329bdc4f8711": "Stop"
 }

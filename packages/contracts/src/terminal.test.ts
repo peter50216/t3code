@@ -10,12 +10,14 @@ import {
   TerminalError,
   TerminalOpenInput,
   TerminalProviderEnvironmentError,
+  TerminalRunCommandResult,
   terminalSequenceStateAfter,
 } from "./terminal.ts";
 import { ProviderInstanceId } from "./providerInstance.ts";
 
 const encodeTerminalError = Schema.encodeUnknownSync(TerminalError);
 const decodeTerminalError = Schema.decodeUnknownSync(TerminalError);
+const decodeRunCommandResult = Schema.decodeUnknownSync(TerminalRunCommandResult);
 
 describe("terminal snapshot replay after an omitted DCS", () => {
   const pendingDcs = "\u001bPz";
@@ -94,5 +96,26 @@ describe("chunkTerminalWrite", () => {
     expect(chunks[0]).toHaveLength(TERMINAL_WRITE_MAX_LENGTH - 1);
     expect(chunks[1]).toBe("😀tail");
     expect(chunks.join("")).toBe(data);
+  });
+});
+
+describe("TerminalRunCommandResult", () => {
+  it("reads a result from a server without Stop as not stopped", () => {
+    expect(
+      decodeRunCommandResult({
+        stdout: "out",
+        stderr: "",
+        exitCode: 0,
+        timedOut: false,
+        truncated: false,
+      }),
+    ).toEqual({
+      stdout: "out",
+      stderr: "",
+      exitCode: 0,
+      timedOut: false,
+      stopped: false,
+      truncated: false,
+    });
   });
 });

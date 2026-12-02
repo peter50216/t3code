@@ -13255,5 +13255,8 @@
   "33c49492e6251b7c": "Command output not attached",
   "3954ff49fded1874": "You left the thread before the command finished.",
   "b717c1add0b04107": "{count, plural, one {Running command} other {Running {count} commands}}",
-  "6660c9fad3e31241": "{count, plural, one {Sending once the command finishes} other {Sending once {count} commands finish}}"
+  "6660c9fad3e31241": "{count, plural, one {Sending once the command finishes} other {Sending once {count} commands finish}}",
+  "825e75e714b0124a": "Stop {command}",
+  "df8c37717c333f7f": "Stopping",
+  "2fa4329bdc4f8711": "Stop"
 }
