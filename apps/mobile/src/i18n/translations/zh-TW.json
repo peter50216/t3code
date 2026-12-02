@@ -5807,5 +5807,13 @@
   "7385ca17ce898a69": "執行中的子代理",
   "f1fe5ff1f4c8bef4": "按住一個專案可將其拖到另一行，或拖到「隱藏」以隱藏它。點按標題、分支或環境可變更其顯示方式。",
   "0d42104c6921fb4a": "一行",
-  "c799f2ecb8c6429a": "換行至兩行"
+  "c799f2ecb8c6429a": "換行至兩行",
+  "d43feed08c54119e": "{count, plural, other {提出了 {count} 個問題}}",
+  "531814eef37fd901": "{count, plural, other {嘗試提出 {count} 個問題}}",
+  "c03ba35c511bff7b": "{count, plural, other {修改了 {count} 個問題}}",
+  "6f7921bd7ea13ca4": "{count, plural, other {嘗試修改 {count} 個問題}}",
+  "d9d47147b3b3b3bf": "{count, plural, other {撤回了 {count} 個問題}}",
+  "e49259bf3f34bb09": "{count, plural, other {嘗試撤回 {count} 個問題}}",
+  "1de78da3b29c6ead": "{count, plural, other {列出待回答的問題 {count} 次}}",
+  "6e4efc4c61ac41fb": "{count, plural, other {嘗試列出待回答的問題 {count} 次}}"
 }

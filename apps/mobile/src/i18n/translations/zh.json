@@ -5807,5 +5807,13 @@
   "7385ca17ce898a69": "运行中的子代理",
   "f1fe5ff1f4c8bef4": "按住一个项目可将其拖到另一行，或拖到“隐藏”以隐藏它。点按标题、分支或环境可更改其显示方式。",
   "0d42104c6921fb4a": "一行",
-  "c799f2ecb8c6429a": "换行至两行"
+  "c799f2ecb8c6429a": "换行至两行",
+  "d43feed08c54119e": "{count, plural, one {Asked {count} question} other {Asked {count} questions}}",
+  "531814eef37fd901": "{count, plural, one {Tried to ask {count} question} other {Tried to ask {count} questions}}",
+  "c03ba35c511bff7b": "{count, plural, one {Amended {count} question} other {Amended {count} questions}}",
+  "6f7921bd7ea13ca4": "{count, plural, one {Tried to amend {count} question} other {Tried to amend {count} questions}}",
+  "d9d47147b3b3b3bf": "{count, plural, one {Withdrew {count} question} other {Withdrew {count} questions}}",
+  "e49259bf3f34bb09": "{count, plural, one {Tried to withdraw {count} question} other {Tried to withdraw {count} questions}}",
+  "1de78da3b29c6ead": "{count, plural, one {Listed open questions {count} time} other {Listed open questions {count} times}}",
+  "6e4efc4c61ac41fb": "{count, plural, one {Tried to list open questions {count} time} other {Tried to list open questions {count} times}}"
 }

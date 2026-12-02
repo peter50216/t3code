@@ -50,6 +50,7 @@ import {
   ClockIcon,
   FolderGit2Icon,
   GitBranchIcon,
+  CircleQuestionMarkIcon,
   MessageCircleQuestionIcon,
   PinIcon,
   PinOffIcon,
@@ -1329,6 +1330,30 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       <SquarePenIcon aria-hidden className={draftPenClassName} />
     </SharedTooltipTrigger>
   ) : null;
+  // Open `t3_question` questions do not block the thread, so they get a marker, not the input status.
+  const openQuestionCount = thread.openQuestionCount ?? 0;
+  const openQuestionsLabel =
+    openQuestionCount > 0
+      ? gt("{count, plural, one {{count} open question} other {{count} open questions}}", {
+          count: openQuestionCount,
+        })
+      : null;
+  const questionIndicator =
+    openQuestionsLabel !== null ? (
+      <SharedTooltipTrigger
+        render={
+          <span
+            role="img"
+            aria-label={openQuestionsLabel}
+            data-testid={`sidebar-question-indicator-${thread.id}`}
+            className="inline-flex shrink-0 items-center"
+          />
+        }
+        label={openQuestionsLabel}
+      >
+        <CircleQuestionMarkIcon aria-hidden className="size-3 shrink-0 text-info-foreground" />
+      </SharedTooltipTrigger>
+    ) : null;
   const showPin =
     props.isPinned && (!sortable?.isDragging || (props.dragOverPinned && props.dropVerb === null));
   const pinIndicator = showPin ? (
@@ -1759,6 +1784,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
               </span>
             )}
             {draftIndicator}
+            {questionIndicator}
             {title}
             {multiline ? titleLineItems : null}
             {pinIndicator}
@@ -1971,6 +1997,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                 the card. */}
             <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden">
               {draftIndicator}
+              {questionIndicator}
               {renderLine("top", topTokens.slice(0, leadingTopTokens))}
               {/* Left of the status slot, the pin would slide when hover swaps the
                   label for the wider row controls. */}

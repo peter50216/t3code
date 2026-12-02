@@ -5804,5 +5804,13 @@
   "7385ca17ce898a69": "실행 중인 하위 에이전트",
   "f1fe5ff1f4c8bef4": "항목을 길게 눌러 다른 줄로 끌거나 숨김으로 끌어 숨기세요. 제목, 브랜치 또는 환경을 탭하면 표시 방식을 바꿀 수 있습니다.",
   "0d42104c6921fb4a": "한 줄",
-  "c799f2ecb8c6429a": "두 줄로 줄바꿈"
+  "c799f2ecb8c6429a": "두 줄로 줄바꿈",
+  "d43feed08c54119e": "{count, plural, one {Asked {count} question} other {Asked {count} questions}}",
+  "531814eef37fd901": "{count, plural, one {Tried to ask {count} question} other {Tried to ask {count} questions}}",
+  "c03ba35c511bff7b": "{count, plural, one {Amended {count} question} other {Amended {count} questions}}",
+  "6f7921bd7ea13ca4": "{count, plural, one {Tried to amend {count} question} other {Tried to amend {count} questions}}",
+  "d9d47147b3b3b3bf": "{count, plural, one {Withdrew {count} question} other {Withdrew {count} questions}}",
+  "e49259bf3f34bb09": "{count, plural, one {Tried to withdraw {count} question} other {Tried to withdraw {count} questions}}",
+  "1de78da3b29c6ead": "{count, plural, one {Listed open questions {count} time} other {Listed open questions {count} times}}",
+  "6e4efc4c61ac41fb": "{count, plural, one {Tried to list open questions {count} time} other {Tried to list open questions {count} times}}"
 }

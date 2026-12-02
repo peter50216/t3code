@@ -86,6 +86,7 @@ import {
   TextSearchIcon,
   UserPlusIcon,
   WorkflowIcon,
+  MessageCircleQuestionIcon,
 } from "lucide-react";
 import { openThreadFind } from "./chat/threadFindStore";
 import { dispatchPreviewAction } from "./preview/previewActionBus";
@@ -1858,6 +1859,17 @@ function OpenCommandPaletteDialog(props: {
       },
     });
   }
+
+  actionItems.push({
+    kind: "action",
+    value: "action:questions",
+    searchTerms: ["questions", "question", "ask", "answer", "inbox", "agents"],
+    title: gt("Open questions", { $context: "action: open the Questions page" }),
+    icon: <MessageCircleQuestionIcon className={ITEM_ICON_CLASS} />,
+    run: async () => {
+      await navigate({ to: "/questions" });
+    },
+  });
 
   actionItems.push({
     kind: "action",

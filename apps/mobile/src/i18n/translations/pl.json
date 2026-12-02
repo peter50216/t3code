@@ -5828,5 +5828,13 @@
   "0d42104c6921fb4a": "Jedna linia",
   "c799f2ecb8c6429a": "Zawijaj do dwóch linii",
   "d8b1f66fdcddc81f": "{count, plural, one {Sprawdzono limity użycia {count} raz} few {Sprawdzono limity użycia {count} razy} many {Sprawdzono limity użycia {count} razy} other {Sprawdzono limity użycia {count} razy}}",
-  "4e5878373d857826": "{count, plural, one {Próbowano sprawdzić limity użycia {count} raz} few {Próbowano sprawdzić limity użycia {count} razy} many {Próbowano sprawdzić limity użycia {count} razy} other {Próbowano sprawdzić limity użycia {count} razy}}"
+  "4e5878373d857826": "{count, plural, one {Próbowano sprawdzić limity użycia {count} raz} few {Próbowano sprawdzić limity użycia {count} razy} many {Próbowano sprawdzić limity użycia {count} razy} other {Próbowano sprawdzić limity użycia {count} razy}}",
+  "d43feed08c54119e": "{count, plural, one {Asked {count} question} other {Asked {count} questions}}",
+  "531814eef37fd901": "{count, plural, one {Tried to ask {count} question} other {Tried to ask {count} questions}}",
+  "c03ba35c511bff7b": "{count, plural, one {Amended {count} question} other {Amended {count} questions}}",
+  "6f7921bd7ea13ca4": "{count, plural, one {Tried to amend {count} question} other {Tried to amend {count} questions}}",
+  "d9d47147b3b3b3bf": "{count, plural, one {Withdrew {count} question} other {Withdrew {count} questions}}",
+  "e49259bf3f34bb09": "{count, plural, one {Tried to withdraw {count} question} other {Tried to withdraw {count} questions}}",
+  "1de78da3b29c6ead": "{count, plural, one {Listed open questions {count} time} other {Listed open questions {count} times}}",
+  "6e4efc4c61ac41fb": "{count, plural, one {Tried to list open questions {count} time} other {Tried to list open questions {count} times}}"
 }

@@ -234,6 +234,8 @@ export interface RespondToThreadUserInputInput extends ThreadCommandInput {
   readonly requestId: RuntimeRequestId;
   readonly answers: ProviderUserInputAnswers;
   readonly attachmentsByQuestionId?: import("@t3tools/contracts").UserInputAttachments;
+  /** The answer fails if the question has another revision now. */
+  readonly expectedRevision?: number;
 }
 
 export interface DismissThreadUserInputInput extends ThreadCommandInput {
@@ -1048,6 +1050,7 @@ export const respondToThreadUserInput = Effect.fn("EnvironmentCommands.respondTo
       ...(input.attachmentsByQuestionId === undefined
         ? {}
         : { attachmentsByQuestionId: input.attachmentsByQuestionId }),
+      ...(input.expectedRevision === undefined ? {} : { expectedRevision: input.expectedRevision }),
     });
   },
 );
