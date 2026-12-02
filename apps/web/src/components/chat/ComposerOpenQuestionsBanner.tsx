@@ -1,0 +1,34 @@
+import { msg } from "gt-react";
+import { MessageCircleQuestionIcon } from "lucide-react";
+
+import { m, type MessageResolver } from "../../i18n/messages";
+import { Button } from "../ui/button";
+import type { ComposerBannerStackItem } from "./ComposerBannerStack";
+
+export const OPEN_QUESTIONS_BANNER_ID = "open-questions";
+
+/**
+ * D-16: the open `t3_question` questions of this thread, as one line instead of cards. They are
+ * answered on the Questions page, so they do not take the composer from the user.
+ */
+export function openQuestionsBannerItem(
+  input: { readonly count: number; readonly onOpenQuestions: () => void },
+  resolve: MessageResolver = m,
+): ComposerBannerStackItem {
+  return {
+    id: OPEN_QUESTIONS_BANNER_ID,
+    variant: "info",
+    icon: <MessageCircleQuestionIcon />,
+    title: resolve(
+      msg(
+        "{count, plural, one {This thread has {count} open question} other {This thread has {count} open questions}}",
+        { count: input.count },
+      ),
+    ),
+    actions: (
+      <Button size="xs" variant="ghost" onClick={input.onOpenQuestions}>
+        {resolve(msg("Open questions", { $context: "action: open the Questions page" }))}
+      </Button>
+    ),
+  };
+}
