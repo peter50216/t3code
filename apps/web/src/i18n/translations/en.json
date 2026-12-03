@@ -13284,5 +13284,6 @@
   "a172093c42b6d45b": "No project can hold an inbox. Open a project on a connection that can change threads.",
   "aac70bf897d30b15": "{count, plural, one {{count} new question} other {{count} new questions}}",
   "6e47330210e41ab2": "{count, plural, one {This thread has {count} open question} other {This thread has {count} open questions}}",
-  "8ff30bbadd2826f2": "The question's project cannot hold the inbox, so it is in {project}."
+  "8ff30bbadd2826f2": "The question's project cannot hold the inbox, so it is in {project}.",
+  "b82fbad8aabf5870": "Details"
 }

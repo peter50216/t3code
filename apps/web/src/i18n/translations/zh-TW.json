@@ -13290,5 +13290,6 @@
   "a172093c42b6d45b": "沒有可放置收件匣的專案。請在可以變更對話的連線上開啟一個專案。",
   "aac70bf897d30b15": "{count, plural, other {{count} 個新問題}}",
   "6e47330210e41ab2": "{count, plural, other {這個對話有 {count} 題待回答}}",
-  "8ff30bbadd2826f2": "問題所屬的專案無法放置收件匣，所以收件匣在 {project}。"
+  "8ff30bbadd2826f2": "問題所屬的專案無法放置收件匣，所以收件匣在 {project}。",
+  "b82fbad8aabf5870": "詳細說明"
 }
