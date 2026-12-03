@@ -15,6 +15,7 @@ import {
   ProviderTurnId,
   RunAttemptId,
   RunId,
+  RuntimeRequestId,
   ScheduledTaskId,
   ThreadId,
   TurnItemId,
@@ -1322,6 +1323,76 @@ it.effect("closing a side chat deletes it only while unused; a deleted parent ta
       ThreadId.make("side-chat-close-orphan"),
     ).pipe(Effect.flip);
     assert.include(String(orphan.cause), "was deleted");
+  }).pipe(Effect.provide(forkCases[0]!.layer)),
+);
+
+it.effect("archiving a parent drops the dismissal notices that wait in its side chats", () =>
+  Effect.gen(function* () {
+    const orchestrator = yield* Orchestrator.OrchestratorV2;
+    const eventSink = yield* EventSink.EventSinkV2;
+    const parentId = ThreadId.make("side-chat-notice-parent");
+    const sideChatId = ThreadId.make("side-chat-notice-child");
+    yield* createParent(parentId);
+    yield* writeParentRun({
+      threadId: parentId,
+      runId: RunId.make("side-chat-notice-parent-run"),
+      ordinal: 1,
+      status: "completed",
+      text: "Parent work",
+      stable: true,
+    });
+    yield* forkSideChat("side-chat-notice-fork", parentId, sideChatId);
+    // A t3_question question the user dismissed in the side chat while it was idle (D-25).
+    const now = yield* DateTime.now;
+    const nodeId = NodeId.make("side-chat-notice-node");
+    yield* eventSink.write({
+      events: [
+        {
+          id: EventId.make("side-chat-notice-item"),
+          type: "turn-item.updated",
+          threadId: sideChatId,
+          nodeId,
+          occurredAt: now,
+          payload: {
+            id: TurnItemId.make("side-chat-notice-question"),
+            type: "user_input_request",
+            threadId: sideChatId,
+            runId: null,
+            nodeId,
+            providerThreadId: null,
+            providerTurnId: null,
+            nativeItemRef: null,
+            parentItemId: null,
+            ordinal: 100,
+            status: "cancelled",
+            title: null,
+            startedAt: now,
+            completedAt: now,
+            updatedAt: now,
+            requestId: RuntimeRequestId.make("side-chat-notice-request"),
+            questions: [{ id: "color", header: "Color", question: "Which color?", options: [] }],
+            responseMode: "message",
+            origin: "t3_question",
+            dismissalNotice: { status: "pending" },
+          },
+        },
+      ],
+    });
+
+    yield* orchestrator.dispatch({
+      type: "thread.archive",
+      commandId: CommandId.make("side-chat-notice-archive"),
+      threadId: parentId,
+    });
+
+    const sideChat = yield* orchestrator.getThreadProjection(sideChatId);
+    assert.isNotNull(sideChat.thread.archivedAt);
+    const item = sideChat.turnItems.find(
+      (candidate) => candidate.id === "side-chat-notice-question",
+    );
+    assert.deepEqual(item?.type === "user_input_request" ? item.dismissalNotice : undefined, {
+      status: "dropped",
+    });
   }).pipe(Effect.provide(forkCases[0]!.layer)),
 );
 
