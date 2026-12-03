@@ -3207,7 +3207,7 @@ it.layer(Layer.merge(layerTest, ProviderContinuationRequests.layer))(
     );
 
     it.effect(
-      "serializes a user dismiss of a child t3_question with its parent and tracks the follow-up",
+      "serializes a user dismiss of a child t3_question with its parent and leaves the parent as it was",
       () =>
         Effect.gen(function* () {
           const orchestrator = yield* Orchestrator.OrchestratorV2;
@@ -3313,6 +3313,10 @@ it.layer(Layer.merge(layerTest, ProviderContinuationRequests.layer))(
             ],
           });
 
+          const childRunsBefore = (yield* orchestrator.getThreadProjection(
+            child.childThreadId,
+          )).runs.map((run) => run.id);
+          const parentBefore = yield* orchestrator.getThreadProjection(parentThreadId);
           const executor = yield* ThreadCommandExecutor.ThreadCommandExecutor;
           const parentHeld = yield* Deferred.make<void>();
           const releaseParent = yield* Deferred.make<void>();
@@ -3356,21 +3360,23 @@ it.layer(Layer.merge(layerTest, ProviderContinuationRequests.layer))(
             yield* Fiber.join(dismissal);
           }).pipe(Effect.ensuring(Effect.sync(() => spy.mockRestore())));
 
-          // D-24: the notice starts a turn on the idle child, which the parent tracks as a follow-up.
-          const noticeRun = (yield* orchestrator.getThreadProjection(
-            child.childThreadId,
-          )).runs.find((run) => run.userMessageId === MessageId.make(`async-dismiss:${requestId}`));
-          assert.isDefined(noticeRun?.delegatedTaskId);
-          const followup = (yield* orchestrator.getThreadProjection(parentThreadId)).subagents.find(
-            (task) => task.id === noticeRun?.delegatedTaskId,
+          // D-25: the idle child starts no turn, so the parent gets no follow-up to track. The
+          // notice waits for the child's next turn.
+          const childAfter = yield* orchestrator.getThreadProjection(child.childThreadId);
+          assert.deepEqual(
+            childAfter.runs.map((run) => run.id),
+            childRunsBefore,
           );
-          assert.equal(followup?.childThreadId, child.childThreadId);
-          assert.isNull(followup?.result);
-          assert.isTrue(
-            (yield* orchestrator.getThreadShell(parentThreadId))?.pendingBackgroundTasks?.some(
-              (task) => task.kind === "subagent" && task.childThreadId === child.childThreadId,
-            ),
+          const item = childAfter.turnItems.find(
+            (candidate) =>
+              candidate.type === "user_input_request" && candidate.requestId === requestId,
           );
+          assert.deepEqual(item?.type === "user_input_request" ? item.dismissalNotice : undefined, {
+            status: "pending",
+          });
+          const parentAfter = yield* orchestrator.getThreadProjection(parentThreadId);
+          assert.deepEqual(parentAfter.subagents, parentBefore.subagents);
+          assert.deepEqual(parentAfter.runs, parentBefore.runs);
         }),
     );
   },
