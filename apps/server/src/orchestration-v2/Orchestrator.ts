@@ -104,6 +104,8 @@ import { combinePullRequestWatchWakes, type PullRequestWatchWake } from "./pullR
 import { outputRequestProblem } from "./runOutput.ts";
 import {
   ASYNC_DISMISS_MESSAGE_PREFIX,
+  dismissalNoticeStates,
+  replaysDismissalNoticeRow,
   t3QuestionAnswerBlock,
   t3QuestionDismissedBlock,
 } from "./t3QuestionMessages.ts";
@@ -1996,17 +1998,25 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
             Effect.mapError((cause) => new OrchestratorProjectionError({ threadId, cause })),
           );
 
+  // D-25: a replay shows the row of an inline dismissal notice only in the run that delivered it.
   const readHandoffItems = (threadId: ThreadId, runIds?: ReadonlyArray<RunId | null>) =>
-    projectionStore
-      .getThreadRecords(
+    Effect.all([
+      projectionStore.getThreadRecords(
         threadId,
         ["turnItems"],
         runIds === undefined ? undefined : { turnItemRunIds: runIds },
-      )
-      .pipe(
-        Effect.map((records) => records.turnItems),
-        Effect.mapError((cause) => new OrchestratorProjectionError({ threadId, cause })),
-      );
+      ),
+      projectionStore.getThreadRecords(threadId, ["turnItems"], {
+        turnItemTypes: ["user_input_request"],
+        turnItemStatuses: ["cancelled"],
+      }),
+    ]).pipe(
+      Effect.map(([records, dismissed]) => {
+        const states = dismissalNoticeStates(dismissed.turnItems);
+        return records.turnItems.filter((item) => replaysDismissalNoticeRow(item, states));
+      }),
+      Effect.mapError((cause) => new OrchestratorProjectionError({ threadId, cause })),
+    );
 
   const readInheritedItems = (thread: OrchestrationV2AppThread) =>
     readInheritedHandoffItems(projectionStore, thread).pipe(
