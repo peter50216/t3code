@@ -4928,6 +4928,174 @@ it.layer(Layer.merge(layerTest, ProviderContinuationRequests.layer))(
         );
       }),
     );
+
+    it.effect(
+      "serializes a user dismiss of a child t3_question with its parent and tracks the follow-up",
+      () =>
+        Effect.gen(function* () {
+          const orchestrator = yield* Orchestrator.OrchestratorV2;
+          const eventSink = yield* EventSink.EventSinkV2;
+          const now = yield* DateTime.now;
+          const parentThreadId = ThreadId.make("thread:question-dismiss-parent");
+          const projectId = ProjectId.make("project:question-dismiss");
+          const parentRunId = RunId.make("run:question-dismiss-parent");
+          const rootNodeId = NodeId.make("node:question-dismiss-parent");
+          yield* seedParentWithTerminalTask({
+            threadId: parentThreadId,
+            projectId,
+            runId: parentRunId,
+            rootNodeId,
+            taskId: NodeId.make("node:question-dismiss-seed"),
+            deliveryState: "acknowledged",
+            now,
+          });
+          const child = yield* seedRestartCancelledChild({
+            parentThreadId,
+            projectId,
+            parentRunId,
+            rootNodeId,
+            name: "question-dismiss-child",
+            completionWake: "always",
+            continuationPending: false,
+            now,
+          });
+          // The cancelled result is published before anyone answers the question.
+          yield* orchestrator.recoverDelegatedTasks;
+          assert.isNotNull(
+            (yield* orchestrator.getThreadProjection(parentThreadId)).subagents.find(
+              (task) => task.id === child.taskId,
+            )?.result,
+          );
+          const parentRun = (yield* orchestrator.getThreadProjection(parentThreadId)).runs.find(
+            (run) => run.id === parentRunId,
+          )!;
+          yield* eventSink.write({
+            events: [
+              {
+                id: EventId.make("event:question-dismiss-parent-completed"),
+                type: "run.updated",
+                threadId: parentThreadId,
+                runId: parentRunId,
+                occurredAt: now,
+                payload: { ...parentRun, status: "completed", completedAt: now },
+              },
+            ],
+          });
+          const requestId = RuntimeRequestId.make("request:question-dismiss");
+          const nodeId = NodeId.make("node:question-dismiss-request");
+          yield* eventSink.write({
+            commandId: CommandId.make("command:seed-question-dismiss"),
+            events: [
+              {
+                id: EventId.make("event:question-dismiss-request"),
+                type: "runtime-request.updated",
+                threadId: child.childThreadId,
+                nodeId,
+                occurredAt: now,
+                payload: {
+                  id: requestId,
+                  nodeId,
+                  providerTurnId: null,
+                  nativeRequestRef: null,
+                  kind: "user_input",
+                  status: "pending",
+                  responseCapability: { type: "message" },
+                  origin: "t3_question",
+                  createdAt: now,
+                  resolvedAt: null,
+                },
+              },
+              {
+                id: EventId.make("event:question-dismiss-item"),
+                type: "turn-item.updated",
+                threadId: child.childThreadId,
+                nodeId,
+                occurredAt: now,
+                payload: {
+                  id: TurnItemId.make("turn-item:question-dismiss"),
+                  type: "user_input_request",
+                  threadId: child.childThreadId,
+                  runId: child.childRunId,
+                  nodeId,
+                  providerThreadId: null,
+                  providerTurnId: null,
+                  nativeItemRef: null,
+                  parentItemId: null,
+                  ordinal: 0,
+                  status: "waiting",
+                  title: null,
+                  startedAt: now,
+                  completedAt: null,
+                  updatedAt: now,
+                  requestId,
+                  questions: [
+                    { id: "color", header: "Color", question: "Which color?", options: [] },
+                  ],
+                },
+              },
+            ],
+          });
+
+          const executor = yield* ThreadCommandExecutor.ThreadCommandExecutor;
+          const parentHeld = yield* Deferred.make<void>();
+          const releaseParent = yield* Deferred.make<void>();
+          const dismissWaiting = yield* Deferred.make<void>();
+          const withLock = executor.withLock;
+          const parentMutation = yield* withLock(
+            parentThreadId,
+            Deferred.succeed(parentHeld, undefined).pipe(
+              Effect.andThen(Deferred.await(releaseParent)),
+            ),
+          ).pipe(Effect.forkScoped({ startImmediately: true }));
+          yield* Deferred.await(parentHeld);
+          const observeLock: ThreadCommandExecutor.ThreadCommandExecutor["Service"]["withLock"] = (
+            key,
+            effect,
+          ) =>
+            key === parentThreadId
+              ? Deferred.succeed(dismissWaiting, undefined).pipe(
+                  Effect.andThen(withLock(key, effect)),
+                )
+              : withLock(key, effect);
+          const spy = vi.spyOn(executor, "withLock").mockImplementation(observeLock);
+          yield* Effect.gen(function* () {
+            const dismissal = yield* orchestrator
+              .dispatch({
+                type: "thread.user-input.dismiss",
+                commandId: CommandId.make("command:question-dismiss"),
+                threadId: child.childThreadId,
+                requestId,
+              })
+              .pipe(Effect.forkScoped({ startImmediately: true }));
+            yield* Effect.raceFirst(Deferred.await(dismissWaiting), Fiber.join(dismissal));
+            const waiting = yield* orchestrator.getThreadProjection(child.childThreadId);
+            assert.equal(
+              waiting.runtimeRequests.find((row) => row.id === requestId)?.status,
+              "pending",
+            );
+            assert.isFalse((yield* executor.activeKeys).includes(child.childThreadId));
+            yield* Deferred.succeed(releaseParent, undefined);
+            yield* Fiber.join(parentMutation);
+            yield* Fiber.join(dismissal);
+          }).pipe(Effect.ensuring(Effect.sync(() => spy.mockRestore())));
+
+          // D-24: the notice starts a turn on the idle child, which the parent tracks as a follow-up.
+          const noticeRun = (yield* orchestrator.getThreadProjection(
+            child.childThreadId,
+          )).runs.find((run) => run.userMessageId === MessageId.make(`async-dismiss:${requestId}`));
+          assert.isDefined(noticeRun?.delegatedTaskId);
+          const followup = (yield* orchestrator.getThreadProjection(parentThreadId)).subagents.find(
+            (task) => task.id === noticeRun?.delegatedTaskId,
+          );
+          assert.equal(followup?.childThreadId, child.childThreadId);
+          assert.isNull(followup?.result);
+          assert.isTrue(
+            (yield* orchestrator.getThreadShell(parentThreadId))?.pendingBackgroundTasks?.some(
+              (task) => task.kind === "subagent" && task.childThreadId === child.childThreadId,
+            ),
+          );
+        }),
+    );
   },
 );
 
