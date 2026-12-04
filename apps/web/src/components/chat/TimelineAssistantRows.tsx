@@ -67,6 +67,7 @@ export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind
               headingLevelOffset={MESSAGE_HEADING_LEVEL}
               onUseArtifactTemplate={ctx.onUseArtifactTemplate}
               onRunShellCommand={ctx.onRunShellCommand}
+              onRunShellCommandInComposer={ctx.onRunShellCommandInComposer}
               onImageExpand={ctx.onImageExpand}
             />
           </AssistantCitationSource>
@@ -119,6 +120,7 @@ export function SentMessageTimelineRow({
           headingLevelOffset={MESSAGE_HEADING_LEVEL}
           onUseArtifactTemplate={ctx.onUseArtifactTemplate}
           onRunShellCommand={ctx.onRunShellCommand}
+          onRunShellCommandInComposer={ctx.onRunShellCommandInComposer}
           onImageExpand={ctx.onImageExpand}
         />
       </AssistantCitationSource>
