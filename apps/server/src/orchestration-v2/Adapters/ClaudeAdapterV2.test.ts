@@ -16118,6 +16118,146 @@ describe("ClaudeAdapterV2 background wake turns", () => {
     ),
   );
 
+  const cronToolFrames = (input: {
+    readonly name: "CronCreate" | "CronDelete";
+    readonly toolUseId: string;
+    readonly uuids: readonly [string, string];
+    readonly toolInput: Record<string, unknown>;
+    readonly toolUseResult: Record<string, unknown>;
+  }) => [
+    claudeSdkFrame({
+      type: "assistant",
+      message: {
+        model: "claude-sonnet-4-6",
+        id: `msg_${input.toolUseId}`,
+        type: "message",
+        role: "assistant",
+        content: [
+          { type: "tool_use", id: input.toolUseId, name: input.name, input: input.toolInput },
+        ],
+        stop_reason: null,
+        stop_sequence: null,
+        usage: { input_tokens: 1, output_tokens: 1 },
+      },
+      parent_tool_use_id: null,
+      uuid: input.uuids[0],
+      session_id: WAKE_NATIVE_SESSION,
+    }),
+    claudeSdkFrame({
+      type: "user",
+      message: {
+        role: "user",
+        content: [{ type: "tool_result", tool_use_id: input.toolUseId, content: "Done." }],
+      },
+      parent_tool_use_id: null,
+      uuid: input.uuids[1],
+      session_id: WAKE_NATIVE_SESSION,
+      tool_use_result: input.toolUseResult,
+    }),
+  ];
+
+  const runCronTurn = Effect.fnUntraced(function* (
+    harness: Effect.Success<typeof makeWakeHarness>,
+    ordinal: number,
+    frames: ReadonlyArray<ReturnType<typeof claudeSdkFrame>>,
+  ) {
+    yield* harness.runtime.startTurn(
+      makeClaudeTestTurnInput({
+        threadId: harness.threadId,
+        providerThread: harness.providerThread,
+        now: yield* DateTime.now,
+        attemptId: RunAttemptId.make(`attempt-claude-cron-${ordinal}`),
+        text: "Manage a cron job.",
+        attachments: [],
+      }),
+    );
+    for (const frame of frames) yield* Queue.offer(harness.sdkMessages, frame);
+    yield* Queue.offer(
+      harness.sdkMessages,
+      makeResultFrame({ uuid: `00000000-0000-4000-8000-00000000250${ordinal}`, result: "Done." }),
+    );
+    yield* harness.awaitTerminal(ordinal);
+  });
+
+  it.effect("a recurring CronCreate job keeps Claude loaded until CronDelete removes it", () =>
+    Effect.gen(function* () {
+      const harness = yield* makeWakeHarness;
+      const now = DateTime.toEpochMillis(yield* DateTime.now);
+      yield* runCronTurn(
+        harness,
+        1,
+        cronToolFrames({
+          name: "CronCreate",
+          toolUseId: "toolu_cron_create",
+          uuids: ["00000000-0000-4000-8000-000000002401", "00000000-0000-4000-8000-000000002402"],
+          toolInput: { cron: "*/10 * * * *", prompt: "report progress" },
+          toolUseResult: {
+            id: "job-1",
+            humanSchedule: "every 10 minutes",
+            recurring: true,
+            nextFireAt: now + 600_000,
+          },
+        }),
+      );
+      assert.isTrue(yield* harness.hasPendingBackgroundWork);
+
+      yield* runCronTurn(
+        harness,
+        2,
+        cronToolFrames({
+          name: "CronDelete",
+          toolUseId: "toolu_cron_delete",
+          uuids: ["00000000-0000-4000-8000-000000002403", "00000000-0000-4000-8000-000000002404"],
+          toolInput: { id: "job-1" },
+          toolUseResult: { id: "job-1" },
+        }),
+      );
+      assert.isFalse(yield* harness.hasPendingBackgroundWork);
+    }).pipe(
+      Effect.provide(
+        Layer.mergeAll(
+          IdAllocator.layer,
+          McpProviderSessions.layer,
+          NodeServices.layer,
+          NodeCrypto.layer,
+        ),
+      ),
+    ),
+  );
+
+  it.effect("a one-shot CronCreate job past its fire time does not keep Claude loaded", () =>
+    Effect.gen(function* () {
+      const harness = yield* makeWakeHarness;
+      const now = DateTime.toEpochMillis(yield* DateTime.now);
+      yield* runCronTurn(
+        harness,
+        1,
+        cronToolFrames({
+          name: "CronCreate",
+          toolUseId: "toolu_cron_once",
+          uuids: ["00000000-0000-4000-8000-000000002405", "00000000-0000-4000-8000-000000002406"],
+          toolInput: { cron: "0 9 * * *", prompt: "remind me", recurring: false },
+          toolUseResult: {
+            id: "job-once",
+            humanSchedule: "once",
+            recurring: false,
+            nextFireAt: now - 60 * 60 * 1000,
+          },
+        }),
+      );
+      assert.isFalse(yield* harness.hasPendingBackgroundWork);
+    }).pipe(
+      Effect.provide(
+        Layer.mergeAll(
+          IdAllocator.layer,
+          McpProviderSessions.layer,
+          NodeServices.layer,
+          NodeCrypto.layer,
+        ),
+      ),
+    ),
+  );
+
   it.effect("ScheduleWakeup stop:true releases the pending wakeup's hold", () =>
     Effect.gen(function* () {
       const harness = yield* makeWakeHarness;

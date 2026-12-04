@@ -4443,6 +4443,11 @@ const CLAUDE_SCHEDULED_WAKEUP_TASK: OrchestrationV2PendingBackgroundTask = {
 // most 60 s before the minute-rounded scheduledFor it reports; the rest is slack.
 const CLAUDE_SCHEDULED_WAKEUP_EARLY_FIRE_MARGIN_MS = 120_000;
 
+// Claude Code deletes a recurring cron job 7 days after CronCreate.
+const CLAUDE_CRON_RECURRING_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
+// A one-shot cron job fires near nextFireAt; the margin covers the scheduler's delay.
+const CLAUDE_CRON_ONE_SHOT_MARGIN_MS = 15 * 60 * 1000;
+
 // The CLI answers a control request such as setModel with a replayed local-command user frame.
 // It belongs to no turn, so on an idle session it is not the start of a wake.
 function isClaudeLocalCommandEcho(message: SDKMessage): boolean {
@@ -6927,6 +6932,62 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
           } else {
             scheduledWakeupsByNativeThread.delete(nativeThreadId);
           }
+        });
+        // CronCreate jobs fire only while the Claude process lives, so they keep it loaded. Claude
+        // restores session jobs when it resumes, so a process exit keeps these records.
+        // Values: job id -> time after which the job can no longer fire.
+        const cronCalls = new Map<string, { readonly deleteId: string | undefined }>();
+        const cronJobsByNativeThread = new Map<string, Map<string, number>>();
+        const trackClaudeCronJobs = Effect.fnUntraced(function* (
+          nativeThreadId: string,
+          message: SDKMessage,
+        ) {
+          for (const toolUse of claudeToolUseBlocksFromAssistantMessage(message)) {
+            if (toolUse.name === "CronCreate") {
+              cronCalls.set(toolUse.id, { deleteId: undefined });
+            } else if (toolUse.name === "CronDelete") {
+              const id = Predicate.isObject(toolUse.input)
+                ? Reflect.get(toolUse.input, "id")
+                : undefined;
+              cronCalls.set(toolUse.id, { deleteId: typeof id === "string" ? id : "" });
+            }
+          }
+          const results = claudeToolResultBlocksFromUserMessage(message);
+          for (const toolResult of results) {
+            const call = cronCalls.get(toolResult.tool_use_id);
+            if (call === undefined) continue;
+            cronCalls.delete(toolResult.tool_use_id);
+            const jobs = cronJobsByNativeThread.get(nativeThreadId) ?? new Map<string, number>();
+            if (call.deleteId !== undefined) {
+              jobs.delete(call.deleteId);
+            } else if (results.length === 1 && message.type === "user") {
+              const created = message.tool_use_result;
+              if (!Predicate.isObject(created)) continue;
+              const id = Reflect.get(created, "id");
+              if (typeof id !== "string") continue;
+              const now = DateTime.toEpochMillis(yield* DateTime.now);
+              const nextFireAt = Reflect.get(created, "nextFireAt");
+              jobs.set(
+                id,
+                Reflect.get(created, "recurring") === false
+                  ? (typeof nextFireAt === "number" ? nextFireAt : now) +
+                      CLAUDE_CRON_ONE_SHOT_MARGIN_MS
+                  : now + CLAUDE_CRON_RECURRING_LIFETIME_MS,
+              );
+            }
+            if (jobs.size === 0) cronJobsByNativeThread.delete(nativeThreadId);
+            else cronJobsByNativeThread.set(nativeThreadId, jobs);
+          }
+        });
+        const hasLiveCronJobs = Effect.fnUntraced(function* (nativeThreadId?: string) {
+          const now = DateTime.toEpochMillis(yield* DateTime.now);
+          for (const [threadId, jobs] of cronJobsByNativeThread) {
+            for (const [id, endsAt] of jobs) if (endsAt <= now) jobs.delete(id);
+            if (jobs.size === 0) cronJobsByNativeThread.delete(threadId);
+          }
+          return nativeThreadId === undefined
+            ? cronJobsByNativeThread.size > 0
+            : cronJobsByNativeThread.has(nativeThreadId);
         });
         const publishedPendingBackgroundTasks = (
           nativeThreadId: string | null,
@@ -11649,6 +11710,7 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
           // Track before routing: idle-wake Monitors report tasks before replaying their tool calls.
           yield* trackClaudeMonitorCalls(message);
           yield* trackClaudeScheduledWakeup(liveQuery.nativeThreadId, message);
+          yield* trackClaudeCronJobs(liveQuery.nativeThreadId, message);
           // Update before routing because the idle wake gate reads this.
           if (
             message.type === "system" &&
@@ -14231,6 +14293,7 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
             const keepsWork =
               (yield* liveProcessRunsBackgroundWork(existing)) ||
               scheduledWakeupsByNativeThread.has(nativeThreadId) ||
+              (yield* hasLiveCronJobs(nativeThreadId)) ||
               (yield* holdsBufferedWake(
                 nativeThreadId,
                 (yield* Ref.get(wakeBuffers)).get(nativeThreadId)?.messages ?? [],
@@ -15571,7 +15634,8 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
             // A wakeup can be up to an hour out, past the idle timeout, and dies with the process.
             if (
               scheduledWakeupsByNativeThread.size > 0 ||
-              heldTurnNotificationsByNativeThread.size > 0
+              heldTurnNotificationsByNativeThread.size > 0 ||
+              (yield* hasLiveCronJobs())
             ) {
               return true;
             }
