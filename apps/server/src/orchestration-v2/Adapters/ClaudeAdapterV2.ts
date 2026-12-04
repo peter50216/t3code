@@ -4443,10 +4443,35 @@ const CLAUDE_SCHEDULED_WAKEUP_TASK: OrchestrationV2PendingBackgroundTask = {
 // most 60 s before the minute-rounded scheduledFor it reports; the rest is slack.
 const CLAUDE_SCHEDULED_WAKEUP_EARLY_FIRE_MARGIN_MS = 120_000;
 
-// Claude Code deletes a recurring cron job 7 days after CronCreate.
-const CLAUDE_CRON_RECURRING_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
+// CronCreate reports maxAgeMs, the age at which Claude Code deletes a recurring job.
+const CLAUDE_CRON_DEFAULT_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 // A one-shot cron job fires near nextFireAt; the margin covers the scheduler's delay.
 const CLAUDE_CRON_ONE_SHOT_MARGIN_MS = 15 * 60 * 1000;
+
+/** A CronCreate result as [job id, time after which the job can no longer fire]. */
+function claudeCronJobEnd(
+  created: unknown,
+  createdAt: number,
+): readonly [string, number] | undefined {
+  if (!Predicate.isObject(created)) return undefined;
+  const id = Reflect.get(created, "id");
+  if (typeof id !== "string") return undefined;
+  if (Reflect.get(created, "recurring") === false) {
+    const nextFireAt = Reflect.get(created, "nextFireAt");
+    const firesAt = typeof nextFireAt === "number" ? nextFireAt : createdAt;
+    return [id, firesAt + CLAUDE_CRON_ONE_SHOT_MARGIN_MS];
+  }
+  const maxAgeMs = Reflect.get(created, "maxAgeMs");
+  return [
+    id,
+    createdAt + (typeof maxAgeMs === "number" ? maxAgeMs : CLAUDE_CRON_DEFAULT_MAX_AGE_MS),
+  ];
+}
+
+function claudeCronDeleteId(input: unknown): string {
+  const id = Predicate.isObject(input) ? Reflect.get(input, "id") : undefined;
+  return typeof id === "string" ? id : "";
+}
 
 // The CLI answers a control request such as setModel with a replayed local-command user frame.
 // It belongs to no turn, so on an idle session it is not the start of a wake.
@@ -6946,10 +6971,7 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
             if (toolUse.name === "CronCreate") {
               cronCalls.set(toolUse.id, { deleteId: undefined });
             } else if (toolUse.name === "CronDelete") {
-              const id = Predicate.isObject(toolUse.input)
-                ? Reflect.get(toolUse.input, "id")
-                : undefined;
-              cronCalls.set(toolUse.id, { deleteId: typeof id === "string" ? id : "" });
+              cronCalls.set(toolUse.id, { deleteId: claudeCronDeleteId(toolUse.input) });
             }
           }
           const results = claudeToolResultBlocksFromUserMessage(message);
@@ -6961,19 +6983,11 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
             if (call.deleteId !== undefined) {
               jobs.delete(call.deleteId);
             } else if (results.length === 1 && message.type === "user") {
-              const created = message.tool_use_result;
-              if (!Predicate.isObject(created)) continue;
-              const id = Reflect.get(created, "id");
-              if (typeof id !== "string") continue;
-              const now = DateTime.toEpochMillis(yield* DateTime.now);
-              const nextFireAt = Reflect.get(created, "nextFireAt");
-              jobs.set(
-                id,
-                Reflect.get(created, "recurring") === false
-                  ? (typeof nextFireAt === "number" ? nextFireAt : now) +
-                      CLAUDE_CRON_ONE_SHOT_MARGIN_MS
-                  : now + CLAUDE_CRON_RECURRING_LIFETIME_MS,
+              const job = claudeCronJobEnd(
+                message.tool_use_result,
+                DateTime.toEpochMillis(yield* DateTime.now),
               );
+              if (job !== undefined) jobs.set(job[0], job[1]);
             }
             if (jobs.size === 0) cronJobsByNativeThread.delete(nativeThreadId);
             else cronJobsByNativeThread.set(nativeThreadId, jobs);

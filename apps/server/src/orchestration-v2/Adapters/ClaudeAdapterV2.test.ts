@@ -16258,6 +16258,40 @@ describe("ClaudeAdapterV2 background wake turns", () => {
     ),
   );
 
+  it.effect("a recurring CronCreate job past its maxAgeMs does not keep Claude loaded", () =>
+    Effect.gen(function* () {
+      const harness = yield* makeWakeHarness;
+      const now = DateTime.toEpochMillis(yield* DateTime.now);
+      yield* runCronTurn(
+        harness,
+        1,
+        cronToolFrames({
+          name: "CronCreate",
+          toolUseId: "toolu_cron_aged",
+          uuids: ["00000000-0000-4000-8000-000000002407", "00000000-0000-4000-8000-000000002408"],
+          toolInput: { cron: "*/10 * * * *", prompt: "report progress" },
+          toolUseResult: {
+            id: "job-aged",
+            humanSchedule: "every 10 minutes",
+            recurring: true,
+            nextFireAt: now + 600_000,
+            maxAgeMs: 0,
+          },
+        }),
+      );
+      assert.isFalse(yield* harness.hasPendingBackgroundWork);
+    }).pipe(
+      Effect.provide(
+        Layer.mergeAll(
+          IdAllocator.layer,
+          McpProviderSessions.layer,
+          NodeServices.layer,
+          NodeCrypto.layer,
+        ),
+      ),
+    ),
+  );
+
   it.effect("ScheduleWakeup stop:true releases the pending wakeup's hold", () =>
     Effect.gen(function* () {
       const harness = yield* makeWakeHarness;
