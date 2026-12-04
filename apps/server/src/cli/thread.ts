@@ -951,6 +951,10 @@ const threadListCommand = Command.make("list", {
     Flag.withDescription("Project id or a path inside the project. Defaults to this directory."),
     Flag.withDefault("."),
   ),
+  allProjects: Flag.Boolean("all-projects").pipe(
+    Flag.withDescription("List the threads of every project. Ignores --project."),
+    Flag.withDefault(false),
+  ),
   json: jsonFlag,
 }).pipe(
   Command.withDescription("List a project's threads, newest first."),
@@ -958,13 +962,15 @@ const threadListCommand = Command.make("list", {
     withThreadTools(
       flags,
       Effect.fn("cli.thread.list")(function* (tools) {
-        const project = yield* resolveProject(tools, flags.project);
+        const scope = flags.allProjects
+          ? { allProjects: true }
+          : { projectId: (yield* resolveProject(tools, flags.project)).id };
         const threads: Array<OrchestratorMcpThreadListItem> = [];
         let cursor: number | null = 0;
         while (cursor !== null) {
           const page: OrchestratorMcpThreadListResult = yield* tools.call(
             "t3_thread_list",
-            { projectId: project.id, includeSubagents: true, limit: 100, cursor },
+            { ...scope, includeSubagents: true, limit: 100, cursor },
             OrchestratorMcpThreadListResult,
           );
           threads.push(
@@ -1075,11 +1081,17 @@ const threadSendCommand = Command.make("send", {
   thread: threadArgument,
   message: messageArgument,
   outputSchema: outputSchemaFlag,
+  mode: Flag.Literals("mode", ["queue", "auto", "steer"]).pipe(
+    Flag.withDescription(
+      "queue: a busy thread gets the message as its next turn. auto: deliver it into the running turn as the provider allows (some providers restart the turn). steer: join the running turn, or fail.",
+    ),
+    Flag.withDefault("queue"),
+  ),
   wait: waitFlag,
   json: jsonFlag,
 }).pipe(
   Command.withDescription(
-    "Send a message to a thread. A busy thread gets it as its next turn; nothing is interrupted.",
+    "Send a message to a thread. By default a busy thread gets it as its next turn; nothing is interrupted.",
   ),
   Command.withHandler((flags) =>
     Effect.gen(function* () {
@@ -1093,7 +1105,7 @@ const threadSendCommand = Command.make("send", {
           const followWakes = flags.wait ? yield* threadIsIdle(tools, threadId) : false;
           const sent = yield* tools.call(
             "t3_thread_send",
-            { threadId, message, mode: "queue", ...output },
+            { threadId, message, mode: flags.mode, ...output },
             OrchestratorMcpThreadSendResult,
           );
           if (flags.wait) {
