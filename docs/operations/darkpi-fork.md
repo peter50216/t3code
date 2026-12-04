@@ -106,6 +106,7 @@ rm -rf release-cli
 
    - **Always include `"waiting"`**. Parent threads waiting on subagents, delegated tasks, or PR watches have status `"waiting"`, not `"running"`.
    - Notify every active/waiting parent thread (parent threads speak for their delegates) to checkpoint and avoid launching new child work, and confirm timing with Darkpi.
+   - List the threads that own Claude cron jobs: `bun ~/projects/t3code-zh-tw/live-crons.ts`. These threads can be idle, so step 1 does not find them. The restart stops their Claude processes, and T3 Code does not resume an idle thread, so their jobs stop firing.
 
 2. **Schedule the switch via `systemd-run`** so the restart survives dropping the current T3 Code session:
 
@@ -117,6 +118,7 @@ rm -rf release-cli
 3. After restart, verify `serverVersion` via `t3_environment_read` and confirm affected features/threads are healthy.
 4. Reload every open web or PWA client after the switch. A client keeps the old bundle until it reloads, so new UI (for example the Questions sidebar item) does not show.
 5. Check the threads that were active before the switch. T3 Code resumes interrupted threads after a restart. If a thread did not resume, send it a message to continue.
+6. Send a message to each thread from the cron list. Tell it to find its jobs with CronList, then CronDelete them and CronCreate them again with the same settings. The new server keeps a Claude process loaded only for the CronCreate calls that it sees; Claude restores the old jobs on resume, but the new server does not know them.
 
 ## 4. Rebasing onto a New Nightly
 
