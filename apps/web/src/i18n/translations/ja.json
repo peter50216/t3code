@@ -13214,5 +13214,12 @@
   "aac70bf897d30b15": "{count, plural, one {{count} new question} other {{count} new questions}}",
   "6e47330210e41ab2": "{count, plural, one {This thread has {count} open question} other {This thread has {count} open questions}}",
   "8ff30bbadd2826f2": "The question's project cannot hold the inbox, so it is in {project}.",
-  "b82fbad8aabf5870": "Details"
+  "b82fbad8aabf5870": "Details",
+  "814c189a2bb5ec41": "Could not reach the environment to set up alerts.",
+  "4ce1a2e20fe599e1": "This browser did not return a push subscription.",
+  "3d6f0cab29723137": "The environment did not accept this browser for alerts.",
+  "c3d1e9c2436e604d": "Allow notifications for this site in your browser settings, then try again.",
+  "0537f5d1a85f6f1b": "System alerts on this device even while T3 Code is closed or in the background. Alerts come from this environment only.",
+  "3fe3e1265c986a50": "Background notifications",
+  "240cff8cbf204b5c": "notification push phone mobile pwa background alert"
 }
