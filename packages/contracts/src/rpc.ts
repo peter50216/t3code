@@ -357,6 +357,12 @@ import {
   TerminalWriteInput,
 } from "./terminal.ts";
 import {
+  WebPushError,
+  WebPushPublicKeyResult,
+  WebPushRegisterInput,
+  WebPushUnregisterInput,
+} from "./webPush.ts";
+import {
   DiscoveredLocalServerList,
   ConfiguredLocalServerUrls,
   HtmlPreviewTheme,
@@ -605,6 +611,10 @@ export const WS_METHODS = {
   terminalClear: "terminal.clear",
   terminalClose: "terminal.close",
   terminalRunCommand: "terminal.runCommand",
+
+  webPushGetPublicKey: "webPush.getPublicKey",
+  webPushRegister: "webPush.register",
+  webPushUnregister: "webPush.unregister",
   terminalStopCommand: "terminal.stopCommand",
 
   previewOpen: "preview.open",
@@ -2176,6 +2186,22 @@ const WsTerminalRunCommandRpc = Rpc.make(WS_METHODS.terminalRunCommand, {
   error: Schema.Union([TerminalError, EnvironmentAuthorizationError]),
 });
 
+const WsWebPushGetPublicKeyRpc = Rpc.make(WS_METHODS.webPushGetPublicKey, {
+  payload: Schema.Struct({}),
+  success: WebPushPublicKeyResult,
+  error: Schema.Union([WebPushError, EnvironmentAuthorizationError]),
+});
+
+const WsWebPushRegisterRpc = Rpc.make(WS_METHODS.webPushRegister, {
+  payload: WebPushRegisterInput,
+  error: Schema.Union([WebPushError, EnvironmentAuthorizationError]),
+});
+
+const WsWebPushUnregisterRpc = Rpc.make(WS_METHODS.webPushUnregister, {
+  payload: WebPushUnregisterInput,
+  error: Schema.Union([WebPushError, EnvironmentAuthorizationError]),
+});
+
 const WsTerminalStopCommandRpc = Rpc.make(WS_METHODS.terminalStopCommand, {
   payload: TerminalStopCommandInput,
   success: TerminalStopCommandResult,
@@ -2941,6 +2967,9 @@ export const WsRpcGroup = RpcGroup.make(
   WsTerminalClearRpc,
   WsTerminalCloseRpc,
   WsTerminalRunCommandRpc,
+  WsWebPushGetPublicKeyRpc,
+  WsWebPushRegisterRpc,
+  WsWebPushUnregisterRpc,
   WsTerminalStopCommandRpc,
   WsSubscribeTerminalMetadataRpc,
   WsPreviewOpenRpc,
