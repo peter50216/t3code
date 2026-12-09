@@ -45,6 +45,7 @@ import type { ProviderInstance } from "@t3tools/provider-core/server/driver";
 import * as ModelManifest from "../provider/ModelManifest.ts";
 import * as ProviderInstanceRegistry from "../provider/ProviderInstanceRegistry.ts";
 import * as ServerSettings from "../serverSettings.ts";
+import * as JjProcess from "../vcs/JjProcess.ts";
 import * as VcsDriverRegistry from "../vcs/VcsDriverRegistry.ts";
 import * as VcsProcess from "../vcs/VcsProcess.ts";
 import * as WorkspacePaths from "../workspace/WorkspacePaths.ts";
@@ -84,6 +85,7 @@ const layerVcsDriverRegistryTest = VcsDriverRegistry.layer.pipe(
 );
 
 const layerCheckpointStoreTest = CheckpointStore.layer.pipe(
+  Layer.provide(Layer.mock(JjProcess.JjProcess)({})),
   Layer.provide(layerVcsDriverRegistryTest),
 );
 
